@@ -29,7 +29,7 @@ export function useAppearance(edit: Edit, checkpoint: () => void) {
       const [sheet, ref] = rowKey.split('!');
       edit((current) => setCell(current, `${sheet}!fill.${scope === 'row' ? 'row' : 'label'}.${ref}`, color));
     },
-    toolbar: <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-line p-4">
+    toolbar: <div className="mobile-hidden flex flex-wrap items-center gap-3 rounded-3xl border border-line p-4">
       <Button aria-pressed={!!color} onClick={() => setColor(color ? null : 'gray')}><Paintbrush className="size-4" aria-hidden /> ตกแต่งตาราง</Button>
       {color && <>
         <Segmented label="พื้นที่ลงสี" value={scope} onChange={setScope} options={[{value:'cell',label:'ช่อง'},{value:'row',label:'ทั้งแถว'},{value:'label',label:'ชื่อรายการ'}]} />

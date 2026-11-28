@@ -130,6 +130,7 @@ export function loadForms(templatesDir, { store } = {}) {
   };
 
   const entry = (id) => {
+    if (store?.deletedFormIds().includes(id)) throw notFound('แท็บนี้ถูกลบถาวรแล้ว');
     const found = byId.get(id) ?? (store?.getCustomForm(id) ? { form: store.getCustomForm(id) } : null);
     if (!found) throw notFound('ไม่พบแบบฟอร์มนี้');
     const settings = store?.getFormDefault(id);
@@ -137,11 +138,13 @@ export function loadForms(templatesDir, { store } = {}) {
   };
 
   return {
-    list: () => [...forms.filter((form) => form.id !== 'f04'), ...(store?.listCustomForms() ?? [])].map((form) => entry(form.id).form),
+    list: () => [...forms.filter((form) => form.id !== 'f04'), ...(store?.listCustomForms() ?? [])].filter(form => !store?.deletedFormIds().includes(form.id)).map((form) => entry(form.id).form),
+
+    newFormBase: () => structuredClone(byId.get('f01').form),
 
     get: (id) => entry(id).form,
 
-    has: (id) => byId.has(id) || !!store?.getCustomForm(id),
+    has: (id) => !store?.deletedFormIds().includes(id) && (byId.has(id) || !!store?.getCustomForm(id)),
 
     defaults(id) {
       const form = entry(id).form;

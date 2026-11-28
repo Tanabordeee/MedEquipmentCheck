@@ -56,7 +56,6 @@ import { Popover } from '../Popover';
 import { RecordDialog } from '../RecordDialog';
 import { StatBadges } from '../StatBadges';
 import { Badge, Button, EmptyState, IconButton, Segmented, Spinner, inputClass } from '../ui';
-import { useAppearance } from './AppearanceTools';
 import { BulkActions } from './BulkActions';
 import { CheckGrid } from './CheckGrid';
 import { DeletedTables } from './DeletedTables';
@@ -131,7 +130,6 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
   const [panel, setPanel] = useState<'history' | 'edit' | null>(null);
   const [exporting, setExporting] = useState<{ version?: number; monthCount: number } | null>(null);
   const { cells, canUndo, canRedo, edit, checkpoint, undo, redo, reset } = useCellHistory();
-  const appearance = useAppearance(edit, checkpoint);
   // แถวที่กดเพิ่มแต่ยังว่าง (แถวที่มีข้อมูลนับจาก cells ได้เอง)
   const [added, setAdded] = useState<Record<string, number>>({});
   const [focusKey, setFocusKey] = useState<string | null>(null);
@@ -224,10 +222,6 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
   };
 
   const painting = useCellPainting((target) => {
-    if (appearance.active) {
-      checkpoint(); appearance.paint(target, true);
-      return (next) => appearance.paint(next, true);
-    }
     // แถวผู้ตรวจทำงานโดยตรง ไม่ขึ้นกับเครื่องมือที่เลือก
     if (target.type === 'signer' && tool !== 'erase') {
       if (!signerValue) {
@@ -403,7 +397,6 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
   };
 
   const fillColumns = (sheet: number, blockIndex: number, columns: number[]) => {
-    if (appearance.active) return toast('กดช่องหรือชื่อรายการเพื่อลงสี', {tone:'info'});
     if (tool === 'text') return toast('เปลี่ยนเครื่องมือก่อนกดหัวตาราง', { tone: 'info' });
     const value = toolValue();
     if (tool !== 'erase' && !value) return hintFor('signer');
@@ -653,11 +646,9 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           <TextSize />
-          <div className="record-actions flex flex-wrap gap-2" role="group" aria-label="จัดการใบตรวจ">
+          <div className="mobile-hidden record-actions flex flex-wrap gap-2" role="group" aria-label="จัดการใบตรวจ">
             <Button small onClick={() => setPanel('history')}><History className="size-4" aria-hidden />ประวัติ</Button>
             <Button small onClick={() => void openExport(viewVersion ?? undefined)}><Download className="size-4" aria-hidden />ดาวน์โหลด</Button>
-            <Button small onClick={() => setPanel('edit')}><Pencil className="size-4" aria-hidden />แก้ข้อมูล</Button>
-            <Button small className="!border-bad !text-bad" onClick={() => void remove()}><Trash2 className="size-4" aria-hidden />ลบใบตรวจ</Button>
           </div>
         </div>
       </div>
@@ -781,8 +772,7 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
         </div>
       )}
 
-      {!viewing && <div className="space-y-3">{appearance.toolbar}<Button aria-pressed={editingRows} onClick={()=>setEditingRows(value=>!value)}>{editingRows?'เสร็จสิ้นการแก้รายการ':'แก้รายการในใบนี้'}</Button></div>}
-      <div {...(viewing ? {} : { ...painting, onPointerDownCapture: appearance.onCapture })} className="space-y-8">
+      <div {...(viewing ? {} : painting)} className="space-y-8">
         {blocks.map(({ block, index }) => {
           const widthKey = `${form.id}.${sheet.index}.${block.key}`;
           return (
@@ -870,7 +860,7 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="press flex min-h-14 min-w-56 flex-1 items-center justify-center gap-3 rounded-[28px] border border-dashed border-ink/30 text-[15px] font-semibold hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50"
+            className="mobile-hidden press flex min-h-14 min-w-56 flex-1 items-center justify-center gap-3 rounded-[28px] border border-dashed border-ink/30 text-[15px] font-semibold hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50"
             disabled={live.filter((t) => t.clone).length >= MAX_CLONES}
             onClick={() => tableActions.add(sheet.index)}
           >

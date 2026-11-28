@@ -54,7 +54,7 @@ export function DefaultEditor({form,onDone,onCancel}:{form:Form;onDone:()=>void;
               onRestoreRows={(_,rows)=>edit(current=>rows.reduce((next,row)=>setCell(next,rowKey(sheet.index,row),null),current))}/>
           </section>;
         })}
-        <Button onClick={()=>edit(current=>addTable(current,sheet)?.cells??current)}><Plus className="size-4"/> เพิ่มตาราง default</Button>
+        <Button className="mobile-hidden" onClick={()=>edit(current=>addTable(current,sheet)?.cells??current)}><Plus className="size-4"/> เพิ่มตาราง default</Button>
       </div>)}
     </div>
     <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-end gap-3 rounded-3xl border border-line bg-surface p-4 shadow-float">

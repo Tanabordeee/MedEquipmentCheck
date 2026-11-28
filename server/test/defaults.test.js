@@ -73,6 +73,37 @@ describe('Default forms and custom tabs',()=>{
   for(const item of list.slice(1)) await call('POST',`/forms/${item.id}/restore`,{});
   assert.equal((await call('DELETE','/forms/missing')).status,404);
  });
+ test('ลบถาวรได้เฉพาะแท็บที่ซ่อน ล้าง default ใบตรวจและเวอร์ชัน และไม่คืนกลับหลังโหลดใหม่',async()=>{
+  const custom=(await call('POST','/forms',{name:'แท็บลบถาวร',icon:'medical'})).body;
+  for (const id of [custom.id,'f11']) {
+   const initial=(await call('GET',`/forms/${id}/default`)).body;
+   const sheet=forms.get(id).sheets[0];const row=sheet.blocks[0].rows.find(row=>row.kind!=='signer');
+   const labelKey=`${sheet.index}!${row.labelCell??`row.${row.cells[0]}`}`;
+   assert.equal((await call('PUT',`/forms/${id}/default`,{...initial,cells:{...initial.cells,[labelKey]:'t:รายการทดสอบ'},baseRevision:initial.revision})).status,200);
+   const record=(await call('POST',`/forms/${id}/records/ensure`,{month:6,year:2569})).body;
+   assert.ok(record.id);
+   assert.equal((await call('DELETE',`/forms/${id}/permanent`)).status,400);
+   assert.equal((await call('DELETE',`/forms/${id}`)).status,204);
+   assert.equal((await call('DELETE',`/forms/${id}/permanent`)).status,204);
+   assert.ok(!(await call('GET','/forms')).body.some(form=>form.id===id));
+   const reloaded=loadForms(templates,{store});
+   assert.ok(!reloaded.list().some(form=>form.id===id));assert.equal(reloaded.has(id),false);
+   assert.equal(store.getFormDefault(id),null);assert.equal(store.getCustomForm(id),null);
+   assert.equal((await call('GET',`/records/${record.id}`)).status,404);
+   assert.equal((await call('GET',`/records/${record.id}/versions`)).status,404);
+   assert.equal((await call('GET',`/forms/${id}/default`)).status,404);
+   assert.equal((await call('POST',`/forms/${id}/restore`,{})).status,404);
+   assert.ok(store.listAudit().items.some(item=>item.action==='form.destroy'&&item.details.formId===id&&item.details.deletedRecords===1));
+  }
+ });
+ test('แก้ default ของแท็บอื่นที่ซ่อนอยู่ได้ โดยไม่กู้คืนแท็บอัตโนมัติ',async()=>{
+  assert.equal((await call('DELETE','/forms/f02')).status,204);
+  const initial=(await call('GET','/forms/f02/default')).body;
+  assert.equal((await call('PUT','/forms/f02/default',{...initial,name:'ชื่อเมนูใหม่',short:'เมนูใหม่',icon:'medical',baseRevision:initial.revision})).status,200);
+  const form=(await call('GET','/forms')).body.find(form=>form.id==='f02');
+  assert.equal(form.short,'เมนูใหม่');assert.equal(form.hidden,true);
+  assert.equal((await call('POST','/forms/f02/restore',{})).status,204);
+ });
  test('สีในแถว ช่อง ชื่อรายการ แถวเพิ่ม และตารางสำเนา ส่งออกได้พร้อม precedence',()=>{
   const cells={'0!B5':'check','0!C5':'cross','0!row.B5':'t:LABEL','0!fill.row.B5':'gray','0!fill.C5':'white','0!fill.label.B5':'white','0!x0.0.label':'t:EXTRA','0!x0.0.0':'t:EXTRACELL','0!fill.x0.0.0':'gray','0!tbl.1':'from:0','0!B1005':'t:CLONE','0!fill.row.B1005':'gray'};
   const clean=forms.validateCells('f01',cells).cells;

@@ -571,7 +571,7 @@ export function CheckGrid({
         <div className="check-footer">
           <button
             type="button"
-            className="check-add press"
+            className="mobile-hidden check-add press"
             disabled={extras >= MAX_EXTRA_ROWS}
             onClick={() => onAddRow(sheetIndex, blockIndex)}
           >

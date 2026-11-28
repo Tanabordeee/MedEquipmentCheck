@@ -47,7 +47,7 @@ function FormTabs() {
     <nav aria-label="แบบฟอร์ม" className="form-tabs-shell border-b border-line">
       <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 pt-3 sm:px-8">
         <span className="text-xs font-semibold text-ink-2">แบบฟอร์มตรวจ</span>
-        <button type="button" onClick={() => setManaging(true)} className="secondary-button press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink"><Settings2 className="size-4" aria-hidden />จัดการแท็บ</button>
+        <button type="button" onClick={() => setManaging(true)} className="mobile-hidden secondary-button press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink"><Settings2 className="size-4" aria-hidden />จัดการแท็บ</button>
       </div>
       <div ref={strip} className="no-scrollbar overflow-x-auto">
         <div className="form-tabs-strip mx-auto flex w-max gap-2 px-4 py-4 sm:gap-2.5 sm:px-8">
@@ -84,7 +84,7 @@ function FormTabs() {
               </Link>
             );
           })}
-          <button type="button" aria-label="เพิ่มแท็บ" onClick={() => setAdding(true)} className="press flex w-24 shrink-0 flex-col items-center gap-2 rounded-3xl py-1">
+          <button type="button" aria-label="เพิ่มแท็บ" onClick={() => setAdding(true)} className="mobile-hidden press flex w-24 shrink-0 flex-col items-center gap-2 rounded-3xl py-1">
             <span className="grid size-13 place-items-center rounded-full border-2 border-dashed border-line"><Plus className="size-6" aria-hidden /></span><span className="text-xs font-semibold">เพิ่มแท็บ</span>
           </button>
 
@@ -113,8 +113,9 @@ export function TopBar() {
           </Link>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <nav aria-label="เมนูหลัก" className="main-nav flex gap-1 rounded-full p-1">
-              {NAV.filter(item=>item.match!=='/connect'||hostComputer).map(({ href, match, label, icon: Icon }) => {
+              {NAV.map(({ href, match, label, icon: Icon }) => {
                 const active = pathname.startsWith(match);
+                const mobileHidden = ['/records', '/signatures', '/audit'].includes(match);
                 return (
                   <Link
                     key={href}
@@ -122,7 +123,7 @@ export function TopBar() {
                     aria-label={label}
                     title={label}
                     aria-current={active ? 'page' : undefined}
-                    className={`press relative flex min-h-11 min-w-9 items-center justify-center gap-2 rounded-full px-2 sm:min-w-10 sm:px-4 text-[13px] font-semibold ${
+                    className={`${mobileHidden ? 'mobile-hidden' : ''} ${match === '/connect' && !hostComputer ? 'sm:hidden' : ''} press relative flex min-h-11 min-w-9 items-center justify-center gap-2 rounded-full px-2 sm:min-w-10 sm:px-4 text-[13px] font-semibold ${
                       active ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >

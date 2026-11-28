@@ -206,7 +206,7 @@ export function createApp({ store, forms, auth, connection = createConnection() 
     if (store.listCustomForms().length >= 50) throw badRequest('เพิ่มแท็บได้ไม่เกิน 50 แท็บ');
     const name = text(req.body?.name, 'ชื่อแท็บ', 80, { required: true });
     const short = text(req.body?.short ?? name, 'ชื่อย่อ', 40, { required: true });
-    const base = structuredClone(forms.get('f01'));
+    const base = forms.newFormBase();
     const form = { ...base, id: `custom-${randomUUID()}`, no: 100 + store.listCustomForms().length,
       name, short, icon: icon(req.body?.icon ?? 'clipboard'), custom: true, templateId: 'f01', fileName: name,
       area: 'แบบฟอร์มที่สร้างเอง', defaultConfigured: false, blankCells: {} };
@@ -234,6 +234,14 @@ export function createApp({ store, forms, auth, connection = createConnection() 
     const form = forms.get(req.params.id);
     if (form.id === 'f04') throw badRequest('แท็บนี้เลิกใช้งานแล้ว');
     audit(req, 'form.restore', () => store.setFormHidden(form.id, false), () => ({ entityType: 'form', entityName: form.name, details: { formId: form.id } }));
+    res.sendStatus(204);
+  });
+  app.delete('/api/forms/:id/permanent', (req, res) => {
+    const form = forms.get(req.params.id);
+    if (!form.hidden) throw badRequest('ลบแท็บออกจากเมนูก่อนลบถาวร');
+    audit(req, 'form.destroy', () => store.destroyForm(form.id), (result) => ({
+      entityType: 'form', entityName: form.name, details: { formId: form.id, deletedRecords: result.records },
+    }));
     res.sendStatus(204);
   });
   app.get('/api/forms/:id/default', (req, res) => res.json(forms.defaults(forms.get(req.params.id).id)));

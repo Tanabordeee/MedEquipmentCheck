@@ -41,6 +41,10 @@ export function clearDraft(recordId: number) {
   commit(rest);
 }
 
+export function clearFormDrafts(formId: string) {
+  commit(Object.fromEntries(Object.entries(all()).filter(([, draft]) => draft.formId !== formId)));
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);

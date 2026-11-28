@@ -115,7 +115,7 @@ function Editor({ form }: { form: Form }) {
         </div>
         <div className="hero-actions flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
           <CareMascot />
-          <Button className="self-start" onClick={() => setDefaultEditing(true)}><Settings2 className="size-4" aria-hidden /> แก้ไข default</Button>
+          <Button className="mobile-hidden self-start" onClick={() => setDefaultEditing(true)}><Settings2 className="size-4" aria-hidden /> แก้ไข default</Button>
           <PeriodPicker value={{ month, year }} onChange={(p) => go({ m: p.month, y: p.year })} />
 
         </div>
@@ -178,7 +178,7 @@ function FormPage() {
   const { forms } = useApp();
   const form = forms.find((f) => f.id === formId);
   if (!form && formId === 'f04') return <Spinner />;
-  if (form?.hidden && !params.get('r')) return <EmptyState icon={FileQuestion} title="แท็บนี้ถูกลบแล้ว"><p className="text-sm text-ink">เปิดใบตรวจเดิมได้จากแฟ้มบันทึก หรือกู้คืนจากจัดการแท็บ</p><Button onClick={() => router.push(`/forms/${forms.find(item => !item.hidden)?.id ?? 'f01'}`)}>ไปยังแท็บที่ใช้งาน</Button></EmptyState>;
+  if (form?.hidden && !params.get('r') && params.get('default') !== '1') return <EmptyState icon={FileQuestion} title="แท็บนี้ถูกลบแล้ว"><p className="text-sm text-ink">เปิดใบตรวจเดิมได้จากแฟ้มบันทึก หรือกู้คืนจากจัดการแท็บ</p><Button onClick={() => router.push(`/forms/${forms.find(item => !item.hidden)?.id ?? 'f01'}`)}>ไปยังแท็บที่ใช้งาน</Button></EmptyState>;
   if (!form) return <EmptyState icon={FileQuestion} title="ไม่พบแบบฟอร์มนี้" />;
   return <Editor key={form.id} form={form} />;
 }

@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS hidden_forms (form_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS deleted_forms (form_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS form_definitions (id TEXT PRIMARY KEY, definition TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS form_defaults (
   form_id TEXT PRIMARY KEY, cells TEXT NOT NULL, name TEXT NOT NULL, short TEXT NOT NULL,
@@ -197,6 +198,17 @@ export function openStore(dbPath, { now = () => new Date().toISOString() } = {})
   };
 
   return {
+    deletedFormIds: () => db.prepare('SELECT form_id FROM deleted_forms').all().map(row => row.form_id),
+    destroyForm(id) {
+      return transaction(() => {
+        const { changes: records } = db.prepare('DELETE FROM records WHERE form_id = ?').run(id);
+        db.prepare('DELETE FROM form_defaults WHERE form_id = ?').run(id);
+        db.prepare('DELETE FROM form_definitions WHERE id = ?').run(id);
+        db.prepare('DELETE FROM hidden_forms WHERE form_id = ?').run(id);
+        db.prepare('INSERT INTO deleted_forms (form_id) VALUES (?)').run(id);
+        return { records };
+      });
+    },
     hiddenFormIds: () => db.prepare('SELECT form_id FROM hidden_forms').all().map(row => row.form_id),
     setFormHidden(id, hidden) {
       if (hidden) db.prepare('INSERT OR IGNORE INTO hidden_forms (form_id) VALUES (?)').run(id);

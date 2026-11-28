@@ -88,6 +88,7 @@ export const api = {
   users: () => request<Account[]>('GET', '/api/users'),
   connection: () => request<ConnectionStatus>('GET', '/api/connection'),
   deleteForm: (id: string) => request<void>('DELETE', `/api/forms/${id}`),
+  destroyForm: (id: string) => request<void>('DELETE', `/api/forms/${id}/permanent`),
   restoreForm: (id: string) => request<void>('POST', `/api/forms/${id}/restore`, {}),
   createForm: (input: { name: string; short: string; icon: string }) => request<Form>('POST', '/api/forms', input),
   formDefault: (id: string) => request<FormDefault>('GET', `/api/forms/${id}/default`),
