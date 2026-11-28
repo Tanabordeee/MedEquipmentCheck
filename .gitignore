@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.runtime/
+data/
+data-dev/
+data-share/
+.next-share/
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,14 @@
+{
+  "name": "med-equipment-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ระบบใบตรวจสอบความพร้อมใช้เครื่องมือแพทย์ (รันบนเครื่องตัวเอง)",
+  "workspaces": ["server", "web"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "share": "node scripts/share.mjs",
+    "test": "npm test --workspace server",
+    "build": "npm run build --workspace web"
+  }
+}
