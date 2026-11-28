@@ -44,7 +44,7 @@ function Editor({ form }: { form: Form }) {
     api
       .records({ formId: form.id, month, year })
       .then(async (records) => {
-        if (!records.length && !wanted) {
+        if (!records.length && !wanted && !form.hidden) {
           const record = await api.ensureRecord(form.id, { month, year });
           records = [record];
         }
@@ -58,7 +58,7 @@ function Editor({ form }: { form: Form }) {
     return () => {
       cancelled = true;
     };
-  }, [form.id, month, year, wanted, viewVersion, reload, fail, editingDefault]);
+  }, [form.id, month, year, wanted, viewVersion, reload, fail, editingDefault, form.hidden]);
 
   const go = useCallback(
     (next: { m: number; y: number; r?: number | null; v?: number | null }) => {
@@ -178,6 +178,7 @@ function FormPage() {
   const { forms } = useApp();
   const form = forms.find((f) => f.id === formId);
   if (!form && formId === 'f04') return <Spinner />;
+  if (form?.hidden && !params.get('r')) return <EmptyState icon={FileQuestion} title="แท็บนี้ถูกลบแล้ว"><p className="text-sm text-ink">เปิดใบตรวจเดิมได้จากแฟ้มบันทึก หรือกู้คืนจากจัดการแท็บ</p><Button onClick={() => router.push(`/forms/${forms.find(item => !item.hidden)?.id ?? 'f01'}`)}>ไปยังแท็บที่ใช้งาน</Button></EmptyState>;
   if (!form) return <EmptyState icon={FileQuestion} title="ไม่พบแบบฟอร์มนี้" />;
   return <Editor key={form.id} form={form} />;
 }

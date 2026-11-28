@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS hidden_forms (form_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS form_definitions (id TEXT PRIMARY KEY, definition TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS form_defaults (
   form_id TEXT PRIMARY KEY, cells TEXT NOT NULL, name TEXT NOT NULL, short TEXT NOT NULL,
@@ -196,6 +197,11 @@ export function openStore(dbPath, { now = () => new Date().toISOString() } = {})
   };
 
   return {
+    hiddenFormIds: () => db.prepare('SELECT form_id FROM hidden_forms').all().map(row => row.form_id),
+    setFormHidden(id, hidden) {
+      if (hidden) db.prepare('INSERT OR IGNORE INTO hidden_forms (form_id) VALUES (?)').run(id);
+      else db.prepare('DELETE FROM hidden_forms WHERE form_id = ?').run(id);
+    },
     listCustomForms: () => db.prepare('SELECT definition FROM form_definitions ORDER BY rowid').all().map((row) => JSON.parse(row.definition)),
     getCustomForm(id) { const row = db.prepare('SELECT definition FROM form_definitions WHERE id = ?').get(id); return row ? JSON.parse(row.definition) : null; },
     addCustomForm(form) { db.prepare('INSERT INTO form_definitions (id, definition) VALUES (?, ?)').run(form.id, JSON.stringify(form)); return form; },

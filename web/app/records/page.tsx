@@ -552,7 +552,7 @@ function Records() {
         open={!!editing}
         onClose={() => setEditing(null)}
         record={editing}
-        defaults={editing ?? { formId: forms[0].id, ...today() }}
+        defaults={editing ?? { formId: forms.find(form => !form.hidden)!.id, ...today() }}
         onDone={refresh}
       />
       <VersionsSheet

@@ -1,6 +1,6 @@
 'use client';
 
-import { FolderOpen, History, ListChecks, Pencil, Plus, QrCode, Signature } from 'lucide-react';
+import { FolderOpen, History, ListChecks, Pencil, Plus, Settings2, QrCode, Signature } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useDraftForms } from '@/lib/drafts';
 import { formIcon } from '@/lib/form-icons';
 import { useApp } from './Providers';
 import { CreateFormDialog } from './CreateFormDialog';
+import { ManageTabsDialog } from './ManageTabsDialog';
 import { UserMenu } from './UserMenu';
 
 const NAV = [
@@ -26,6 +27,7 @@ function FormTabs() {
   const drafts = useDraftForms().split(',');
   const strip = useRef<HTMLDivElement>(null);
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
 
   useEffect(() => {
     strip.current
@@ -43,9 +45,13 @@ function FormTabs() {
 
   return (
     <nav aria-label="แบบฟอร์ม" className="form-tabs-shell border-b border-line">
+      <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 pt-3 sm:px-8">
+        <span className="text-xs font-semibold text-ink-2">แบบฟอร์มตรวจ</span>
+        <button type="button" onClick={() => setManaging(true)} className="secondary-button press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink"><Settings2 className="size-4" aria-hidden />จัดการแท็บ</button>
+      </div>
       <div ref={strip} className="no-scrollbar overflow-x-auto">
         <div className="form-tabs-strip mx-auto flex w-max gap-2 px-4 py-4 sm:gap-2.5 sm:px-8">
-          {forms.map((form) => {
+          {forms.filter(form => !form.hidden).map((form) => {
             const active = pathname === `/forms/${form.id}`;
             const Icon = formIcon(form.icon ?? form.id);
             return (
@@ -81,8 +87,10 @@ function FormTabs() {
           <button type="button" aria-label="เพิ่มแท็บ" onClick={() => setAdding(true)} className="press flex w-24 shrink-0 flex-col items-center gap-2 rounded-3xl py-1">
             <span className="grid size-13 place-items-center rounded-full border-2 border-dashed border-line"><Plus className="size-6" aria-hidden /></span><span className="text-xs font-semibold">เพิ่มแท็บ</span>
           </button>
+
         </div>
       </div>
+      <ManageTabsDialog open={managing} onClose={() => setManaging(false)} />
       <CreateFormDialog open={adding} onClose={() => setAdding(false)} />
     </nav>
   );
@@ -90,13 +98,15 @@ function FormTabs() {
 
 export function TopBar() {
   const pathname = usePathname();
+  const { forms } = useApp();
+  const home = `/forms/${forms.find(form => !form.hidden)?.id ?? 'f01'}`;
   const [hostComputer,setHostComputer] = useState(false);
   useEffect(()=>setHostComputer(['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)),[]);
   return (
     <>
       <header className="app-header material sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
-          <Link href="/forms/f01" aria-label="หน้าแรก" className="press flex items-center gap-3 rounded-xl">
+          <Link href={home} aria-label="หน้าแรก" className="press flex items-center gap-3 rounded-xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={36} height={36} className="size-8 sm:size-9" />
             <span className="hidden text-[17px] font-bold md:block">ใบตรวจเครื่องมือแพทย์</span>
@@ -108,7 +118,7 @@ export function TopBar() {
                 return (
                   <Link
                     key={href}
-                    href={href}
+                    href={match === '/forms' ? home : href}
                     aria-label={label}
                     title={label}
                     aria-current={active ? 'page' : undefined}
@@ -116,9 +126,6 @@ export function TopBar() {
                       active ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
-                    {active && (
-                      <motion.span layoutId="main-nav" className="absolute inset-0 rounded-full bg-surface shadow-card" />
-                    )}
                     <Icon className="relative size-4.5" aria-hidden />
                     <span className="relative hidden xl:block">{label}</span>
                   </Link>

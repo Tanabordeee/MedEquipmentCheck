@@ -87,6 +87,8 @@ export const api = {
   audit: (query: Query = {}) => request<AuditPage>('GET', `/api/audit?${queryString(query)}`),
   users: () => request<Account[]>('GET', '/api/users'),
   connection: () => request<ConnectionStatus>('GET', '/api/connection'),
+  deleteForm: (id: string) => request<void>('DELETE', `/api/forms/${id}`),
+  restoreForm: (id: string) => request<void>('POST', `/api/forms/${id}/restore`, {}),
   createForm: (input: { name: string; short: string; icon: string }) => request<Form>('POST', '/api/forms', input),
   formDefault: (id: string) => request<FormDefault>('GET', `/api/forms/${id}/default`),
   saveFormDefault: (id: string, input: Omit<FormDefault, 'revision' | 'configured'> & { baseRevision: number }) => request<FormDefault>('PUT', `/api/forms/${id}/default`, input),

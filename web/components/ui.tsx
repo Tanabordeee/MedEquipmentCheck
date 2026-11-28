@@ -8,7 +8,7 @@ type Variant = 'primary' | 'plain' | 'ghost' | 'danger';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'primary-button text-on-ink font-semibold',
-  plain: 'bg-fill text-ink font-medium hover:bg-fill-strong',
+  plain: 'secondary-button text-ink font-semibold',
   ghost: 'text-accent font-medium hover:bg-accent-soft',
   danger: 'bg-bad text-on-ink font-semibold hover:opacity-90',
 };
@@ -44,7 +44,7 @@ export function IconButton({
       aria-label={label}
       data-tip={tip ? label : undefined}
       data-tip-side={tipSide}
-      className={`press inline-grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-fill disabled:opacity-30 ${className}`}
+      className={`icon-button press inline-grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-fill disabled:opacity-30 ${className}`}
       {...props}
     />
   );

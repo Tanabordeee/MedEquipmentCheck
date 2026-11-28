@@ -85,7 +85,7 @@ export function RecordDialog({
                 value={input.formId}
                 disabled={!!record}
                 onChange={(formId) => set('formId', formId)}
-                options={forms.map((form) => ({
+                options={forms.filter(form => !form.hidden || form.id === record?.formId).map((form) => ({
                   value: form.id,
                   label: form.name,
                   detail: form.area,

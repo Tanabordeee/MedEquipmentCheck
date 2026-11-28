@@ -224,6 +224,18 @@ export function createApp({ store, forms, auth, connection = createConnection() 
     const created = audit(req, 'form.create', () => store.addCustomForm(form), () => ({ entityType: 'form', entityName: name, details: { formId: form.id, icon: form.icon, configured: false } }));
     res.status(201).json(created);
   });
+  app.delete('/api/forms/:id', (req, res) => {
+    const form = forms.get(req.params.id);
+    if (!form.hidden && forms.list().filter(item => !item.hidden).length <= 1) throw badRequest('ต้องเหลืออย่างน้อย 1 แท็บ');
+    audit(req, 'form.delete', () => store.setFormHidden(form.id, true), () => ({ entityType: 'form', entityName: form.name, details: { formId: form.id, recordsPreserved: true } }));
+    res.sendStatus(204);
+  });
+  app.post('/api/forms/:id/restore', (req, res) => {
+    const form = forms.get(req.params.id);
+    if (form.id === 'f04') throw badRequest('แท็บนี้เลิกใช้งานแล้ว');
+    audit(req, 'form.restore', () => store.setFormHidden(form.id, false), () => ({ entityType: 'form', entityName: form.name, details: { formId: form.id } }));
+    res.sendStatus(204);
+  });
   app.get('/api/forms/:id/default', (req, res) => res.json(forms.defaults(forms.get(req.params.id).id)));
   app.put('/api/forms/:id/default', (req, res) => {
     const form = forms.get(req.params.id);
@@ -250,6 +262,7 @@ export function createApp({ store, forms, auth, connection = createConnection() 
   });
   app.post('/api/forms/:id/records/ensure', (req, res) => {
     const form = forms.get(req.params.id);
+    if (form.hidden) throw badRequest('แท็บนี้ถูกลบแล้ว กู้คืนแท็บก่อนสร้างใบตรวจใหม่');
     const defaults = forms.defaults(form.id);
     if (!defaults.configured) throw new AppError(409, 'สร้าง default ของแท็บนี้ก่อนเริ่มใช้งาน');
     const input = { formId: form.id, month: month(req.body?.month), year: year(req.body?.year), label: '', note: '' };
@@ -267,6 +280,7 @@ export function createApp({ store, forms, auth, connection = createConnection() 
   app.post('/api/records', (req, res) => {
     const body = req.body ?? {};
     const formId = forms.get(body.formId).id;
+    if (forms.get(formId).hidden) throw badRequest('แท็บนี้ถูกลบแล้ว กู้คืนแท็บก่อนสร้างใบตรวจใหม่');
     const defaults = forms.defaults(formId);
     if (!defaults.configured) throw new AppError(409, 'สร้าง default ของแท็บนี้ก่อนเริ่มใช้งาน');
     const input = {

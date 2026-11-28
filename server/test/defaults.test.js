@@ -48,6 +48,31 @@ describe('Default forms and custom tabs',()=>{
   assert.match(xml,/เครื่องทดสอบใหม่/);assert.match(xml,/ตรวจสายไฟ/);assert.match(strFromU8(files['xl/styles.xml']),/FFE5E7EB/);
   assert.ok(loadForms(templates,{store}).list().some(f=>f.id===form.id&&f.defaultConfigured));
  });
+ test('ลบและกู้คืนแท็บ เก็บ default ใบตรวจและเวอร์ชันเดิม พร้อม audit และกันลบแท็บสุดท้าย',async()=>{
+  const form=(await call('POST','/forms',{name:'แท็บลบทดสอบ',icon:'medical'})).body;
+  const initial=(await call('GET',`/forms/${form.id}/default`)).body;
+  const saved=await call('PUT',`/forms/${form.id}/default`,{...initial,cells:{...initial.cells,'0!row.B5':'t:รายการที่ต้องเก็บ'},baseRevision:0});
+  assert.equal(saved.status,200);
+  const cells=saved.body.cells;
+  const record=(await call('POST',`/forms/${form.id}/records/ensure`,{month:4,year:2569})).body;
+  assert.equal((await call('DELETE',`/forms/${form.id}`)).status,204);
+  assert.ok((await call('GET','/forms')).body.find(f=>f.id===form.id).hidden);
+  assert.ok(loadForms(templates,{store}).get(form.id).hidden);
+  assert.equal((await call('POST',`/forms/${form.id}/records/ensure`,{month:5,year:2569})).status,400);
+  assert.equal((await call('POST','/records',{formId:form.id,month:5,year:2569})).status,400);
+  assert.deepEqual((await call('GET',`/records/${record.id}`)).body.cells,cells);
+  assert.equal((await call('GET',`/records/${record.id}/versions`)).body.length,1);
+  assert.deepEqual((await call('GET',`/forms/${form.id}/default`)).body.cells,cells);
+  assert.equal((await call('POST',`/forms/${form.id}/restore`,{})).status,204);
+  assert.equal((await call('GET','/forms')).body.find(f=>f.id===form.id).hidden,false);
+  assert.ok(store.listAudit().items.some(item=>item.action==='form.delete'&&item.details.formId===form.id));
+  assert.ok(store.listAudit().items.some(item=>item.action==='form.restore'&&item.details.formId===form.id));
+  const list=(await call('GET','/forms')).body;
+  for(const item of list.slice(1)) assert.equal((await call('DELETE',`/forms/${item.id}`)).status,204);
+  assert.equal((await call('DELETE',`/forms/${list[0].id}`)).status,400);
+  for(const item of list.slice(1)) await call('POST',`/forms/${item.id}/restore`,{});
+  assert.equal((await call('DELETE','/forms/missing')).status,404);
+ });
  test('สีในแถว ช่อง ชื่อรายการ แถวเพิ่ม และตารางสำเนา ส่งออกได้พร้อม precedence',()=>{
   const cells={'0!B5':'check','0!C5':'cross','0!row.B5':'t:LABEL','0!fill.row.B5':'gray','0!fill.C5':'white','0!fill.label.B5':'white','0!x0.0.label':'t:EXTRA','0!x0.0.0':'t:EXTRACELL','0!fill.x0.0.0':'gray','0!tbl.1':'from:0','0!B1005':'t:CLONE','0!fill.row.B1005':'gray'};
   const clean=forms.validateCells('f01',cells).cells;

@@ -18,7 +18,7 @@ export type Block = {
 };
 export type FormSheet = { index: number; name: string; blocks: Block[] };
 export type Form = {
-  icon?: string; custom?: boolean; defaultConfigured?: boolean;
+  hidden?: boolean; icon?: string; custom?: boolean; defaultConfigured?: boolean;
   id: string;
   no: number;
   short: string;

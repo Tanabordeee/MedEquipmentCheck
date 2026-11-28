@@ -3,6 +3,8 @@ import { monthName } from './thai.js';
 
 export const AUDIT_ACTIONS = {
   'audit.retention': 'ล้าง audit log อัตโนมัติ',
+  'form.delete': 'ลบแท็บแบบฟอร์ม',
+  'form.restore': 'กู้คืนแท็บแบบฟอร์ม',
   'form.create': 'เพิ่มแท็บแบบฟอร์ม',
   'form.default.update': 'แก้ไข default แบบฟอร์ม',
   'account.register': 'สมัครบัญชี',

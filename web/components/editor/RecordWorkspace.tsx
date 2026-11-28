@@ -653,19 +653,11 @@ export function RecordWorkspace({ form, recordId, viewVersion, onViewVersion, on
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           <TextSize />
-          <div className="flex gap-1 rounded-full border border-line p-1">
-            <IconButton label="ประวัติ" onClick={() => setPanel('history')}>
-              <History className="size-5" aria-hidden />
-            </IconButton>
-            <IconButton label="Export" onClick={() => void openExport(viewVersion ?? undefined)}>
-              <Download className="size-5" aria-hidden />
-            </IconButton>
-            <IconButton label="แก้ไขข้อมูล" onClick={() => setPanel('edit')}>
-              <Pencil className="size-5" aria-hidden />
-            </IconButton>
-            <IconButton label="ลบ" tipSide="end" className="!text-bad hover:!bg-bad/10" onClick={() => void remove()}>
-              <Trash2 className="size-5" aria-hidden />
-            </IconButton>
+          <div className="record-actions flex flex-wrap gap-2" role="group" aria-label="จัดการใบตรวจ">
+            <Button small onClick={() => setPanel('history')}><History className="size-4" aria-hidden />ประวัติ</Button>
+            <Button small onClick={() => void openExport(viewVersion ?? undefined)}><Download className="size-4" aria-hidden />ดาวน์โหลด</Button>
+            <Button small onClick={() => setPanel('edit')}><Pencil className="size-4" aria-hidden />แก้ข้อมูล</Button>
+            <Button small className="!border-bad !text-bad" onClick={() => void remove()}><Trash2 className="size-4" aria-hidden />ลบใบตรวจ</Button>
           </div>
         </div>
       </div>

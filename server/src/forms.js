@@ -133,7 +133,7 @@ export function loadForms(templatesDir, { store } = {}) {
     const found = byId.get(id) ?? (store?.getCustomForm(id) ? { form: store.getCustomForm(id) } : null);
     if (!found) throw notFound('ไม่พบแบบฟอร์มนี้');
     const settings = store?.getFormDefault(id);
-    return { form: { ...found.form, ...(settings ? { name: settings.name, short: settings.short, icon: settings.icon } : {}), defaultConfigured: !found.form.custom || !!settings } };
+    return { form: { ...found.form, ...(settings ? { name: settings.name, short: settings.short, icon: settings.icon } : {}), hidden: store?.hiddenFormIds().includes(id) ?? false, defaultConfigured: !found.form.custom || !!settings } };
   };
 
   return {
