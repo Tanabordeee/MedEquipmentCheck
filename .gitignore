@@ -7,3 +7,5 @@ data-share/
 .next-share/
 *.tsbuildinfo
 .DS_Store
+web/api-core/
+.next-vercel-test/

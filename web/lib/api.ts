@@ -76,7 +76,7 @@ export type RecordInput = {
   note: string;
 };
 
-type Credentials = { name: string; password: string };
+type Credentials = { name: string; password: string; code?: string };
 
 export const api = {
   session: () => request<Session>('GET', '/api/auth/me'),

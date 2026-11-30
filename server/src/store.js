@@ -90,6 +90,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 `;
 
+/** ลำดับตารางสำหรับสำรอง/โหลดคืน (ตารางที่ถูกอ้างถึงอยู่ก่อน) */
+export const TABLES = ['users', 'signatures', 'records', 'versions', 'sessions', 'app_meta', 'hidden_forms', 'deleted_forms', 'form_definitions', 'form_defaults', 'audit_logs'];
+
 const DUPLICATE = 'มีบันทึกของแบบฟอร์ม เดือน และชื่อกำกับนี้อยู่แล้ว กรุณาใช้ชื่อกำกับอื่น';
 
 const canonical = (cells) =>
@@ -520,12 +523,43 @@ export function openStore(dbPath, { now = () => new Date().toISOString() } = {})
       return row ? { id: row.id, name: row.name } : null;
     },
 
-    extendSession(tokenHash, expiresAt) {
-      db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').run(expiresAt, tokenHash);
+    /** ต่ออายุเฉพาะเมื่ออายุที่เหลือหายไปเกิน minGapMs (กันเขียนฐานข้อมูลทุกครั้งที่เปิดหน้าเว็บ) */
+    extendSession(tokenHash, expiresAt, minGapMs = 0) {
+      const threshold = new Date(Date.parse(expiresAt) - minGapMs).toISOString();
+      db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ? AND expires_at < ?').run(expiresAt, tokenHash, threshold);
     },
 
     deleteSession(tokenHash) {
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+    },
+
+    /** จำนวนแถวที่ถูกแก้ทั้งหมดตั้งแต่เปิดฐานข้อมูล ใช้ตรวจว่าคำขอนี้เปลี่ยนข้อมูลหรือไม่ */
+    changes: () => Number(db.prepare('SELECT total_changes() AS n').get().n),
+
+    /** ข้อมูลทุกตารางพร้อมชนิดคอลัมน์ ใช้บันทึกลง Google Sheet (BLOB เป็น Uint8Array) */
+    dumpTables() {
+      return Object.fromEntries(TABLES.map((table) => {
+        const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => ({ name: c.name, type: c.type.toUpperCase(), notNull: c.notnull === 1, pk: c.pk }));
+        const order = columns.filter((c) => c.pk).sort((a, b) => a.pk - b.pk).map((c) => c.name).join(', ');
+        const rows = db.prepare(`SELECT * FROM ${table} ORDER BY ${order || 'rowid'}`).all().map((row) => ({ ...row }));
+        return [table, { columns, rows }];
+      }));
+    },
+
+    /** แทนที่ข้อมูลทั้งหมดด้วยข้อมูลจาก dumpTables (โหลดคืนจาก Google Sheet) */
+    replaceAll(data) {
+      return transaction(() => {
+        // audit log ลบได้เฉพาะแถวที่เก่ากว่า audit_purge_before จึงเปิดช่วงนี้ชั่วคราวเฉพาะตอนโหลดคืน
+        db.prepare("INSERT INTO app_meta (key, value) VALUES ('audit_purge_before', '9999') ON CONFLICT(key) DO UPDATE SET value = '9999'").run();
+        for (const table of [...TABLES].reverse()) db.exec(`DELETE FROM ${table}`);
+        for (const table of TABLES) {
+          const { columns, rows } = data[table] ?? { columns: [], rows: [] };
+          if (!rows.length) continue;
+          const insert = db.prepare(`INSERT INTO ${table} (${columns.map((c) => c.name).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`);
+          for (const row of rows) insert.run(...columns.map((c) => row[c.name] ?? null));
+        }
+        db.prepare("INSERT OR IGNORE INTO app_meta (key, value) VALUES ('audit_started_at', ?)").run(now());
+      });
     },
 
     close: () => db.close(),

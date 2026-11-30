@@ -38,7 +38,7 @@ function credentials(body) {
   return { name, key: name.toLowerCase(), password };
 }
 
-export function createAuth({ store, now = Date.now }) {
+export function createAuth({ store, now = Date.now, registrationCode = process.env.REGISTRATION_CODE ?? '' }) {
   const attempts = new Map();
 
   /** นับความพยายามต่อผู้เข้าชม ด่านแชร์เป็นผู้ระบุ x-share-visitor */
@@ -85,7 +85,7 @@ export function createAuth({ store, now = Date.now }) {
       const user = sessionUser(req);
       if (user) {
         const token = tokenFrom(req);
-        store.extendSession(sha256(token), expiry());
+        store.extendSession(sha256(token), expiry(), 24 * 60 * 60 * 1000);
         res.set('Set-Cookie', cookie(token, SESSION_MS));
       }
       res.json({ required: true, user: user ? { id: user.id, name: user.name } : null });
@@ -93,6 +93,12 @@ export function createAuth({ store, now = Date.now }) {
 
     async register(req, res) {
       const limit = limiter('register', req);
+      // เมื่อเปิดใช้งานบนอินเทอร์เน็ตตั้ง REGISTRATION_CODE เพื่อให้เฉพาะคนที่ได้รับรหัสเชิญสมัครได้
+      if (registrationCode) {
+        const given = Buffer.from(typeof req.body?.code === 'string' ? req.body.code.trim() : '');
+        const wanted = Buffer.from(registrationCode);
+        if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) { limit.hit(); throw new AppError(403, 'รหัสเชิญไม่ถูกต้อง'); }
+      }
       const { name, key, password } = credentials(req.body);
       if (password.length < MIN_PASSWORD) throw badRequest(`รหัสต้องมีอย่างน้อย ${MIN_PASSWORD} ตัว`);
       limit.hit();

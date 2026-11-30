@@ -66,7 +66,7 @@ function sendFile(res, { name, bytes }, type) {
 }
 
 /** auth = ผลจาก createAuth ถ้าไม่ส่งมา เข้าใช้ได้เลยโดยไม่ต้องเข้าสู่ระบบ */
-export function createApp({ store, forms, auth, connection = createConnection() }) {
+export function createApp({ store, forms, auth, connection = createConnection(), middleware = [] }) {
   const exporter = createExporter({ store, forms });
   const { recordEvent, signatureEvent, cellChanges, changes: fieldChanges } = createAudit({ store, forms });
   const audit = (req, action, work, describe) => store.withAudit(req.user, action, work, (result) => {
@@ -87,6 +87,8 @@ export function createApp({ store, forms, auth, connection = createConnection() 
     }
     next();
   });
+  // ตัวเสริมที่ต้องทำงานก่อนอ่านฐานข้อมูล เช่นซิงก์กับ Google Sheet (sheets-sync.js)
+  for (const handler of middleware) app.use(handler);
   if (auth) app.use(auth.guard);
   app.use(express.json({ limit: '6mb' }));
 

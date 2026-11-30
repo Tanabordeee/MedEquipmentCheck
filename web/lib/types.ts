@@ -106,4 +106,4 @@ export type AuditPage = {
 
 export type FormDefault = { cells: Cells; revision: number; configured: boolean; name: string; short: string; icon: string };
 
-export type ConnectionStatus = {status: string;publicUrl: string | null;localUrl: string;message: string;updatedAt: string | null};
+export type ConnectionStatus = {status: string;publicUrl: string | null;localUrl: string;message: string;updatedAt: string | null;provider?: string | null;note?: string | null};

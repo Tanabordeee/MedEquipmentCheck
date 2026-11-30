@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, LogIn, TriangleAlert, User, UserPlus } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, LoaderCircle, Lock, LogIn, TriangleAlert, User, UserPlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
@@ -18,6 +18,7 @@ export function AuthScreen({ onDone }: { onDone: (user: Account) => void }) {
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,7 +32,7 @@ export function AuthScreen({ onDone }: { onDone: (user: Account) => void }) {
     setBusy(true);
     setError('');
     try {
-      const result = await (register ? api.register : api.login)({ name, password });
+      const result = await (register ? api.register : api.login)({ name, password, code });
       if (result.user) onDone(result.user);
     } catch (e) {
       setError((e as Error).message);
@@ -110,6 +111,26 @@ export function AuthScreen({ onDone }: { onDone: (user: Account) => void }) {
               {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
             </IconButton>
           </div>
+
+          {register && (
+            <div className="relative">
+              <KeyRound className={icon} aria-hidden />
+              <input
+                className={field}
+                name="invite"
+                autoComplete="off"
+                autoCapitalize="none"
+                maxLength={128}
+                aria-label="รหัสเชิญ"
+                placeholder="รหัสเชิญ ถ้ามี"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setError('');
+                }}
+              />
+            </div>
+          )}
 
           {error && (
             <p role="alert" className="flex items-center gap-3 rounded-3xl bg-bad/10 px-5 py-3 text-sm font-semibold text-bad">
