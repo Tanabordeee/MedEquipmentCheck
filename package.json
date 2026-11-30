@@ -2,12 +2,12 @@
   "name": "med-equipment-check",
   "version": "1.0.0",
   "private": true,
-  "description": "ระบบใบตรวจสอบความพร้อมใช้เครื่องมือแพทย์ (รันบนเครื่องตัวเอง)",
-  "engines": { "node": ">=22.13" },
+  "description": "ระบบใบตรวจสอบความพร้อมใช้เครื่องมือแพทย์ (Vercel + Google Sheet) โค้ดทั้งหมดอยู่ในโฟลเดอร์ web",
+  "engines": { "node": "22.x" },
   "scripts": {
-    "start": "node scripts/start.mjs",
-    "share": "node scripts/share.mjs",
-    "test": "npm test --prefix server",
-    "build": "npm run build --prefix web"
+    "dev": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "test": "npm test --prefix web",
+    "typecheck": "npm run typecheck --prefix web"
   }
 }

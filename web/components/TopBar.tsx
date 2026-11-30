@@ -100,8 +100,6 @@ export function TopBar() {
   const pathname = usePathname();
   const { forms } = useApp();
   const home = `/forms/${forms.find(form => !form.hidden)?.id ?? 'f01'}`;
-  const [hostComputer,setHostComputer] = useState(false);
-  useEffect(()=>setHostComputer(['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)),[]);
   return (
     <>
       <header className="app-header material sticky top-0 z-40 border-b border-line">
@@ -123,7 +121,7 @@ export function TopBar() {
                     aria-label={label}
                     title={label}
                     aria-current={active ? 'page' : undefined}
-                    className={`${mobileHidden ? 'mobile-hidden' : ''} ${match === '/connect' && !hostComputer ? 'sm:hidden' : ''} press relative flex min-h-11 min-w-9 items-center justify-center gap-2 rounded-full px-2 sm:min-w-10 sm:px-4 text-[13px] font-semibold ${
+                    className={`${mobileHidden ? 'mobile-hidden' : ''} press relative flex min-h-11 min-w-9 items-center justify-center gap-2 rounded-full px-2 sm:min-w-10 sm:px-4 text-[13px] font-semibold ${
                       active ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >

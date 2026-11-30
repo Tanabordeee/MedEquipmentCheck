@@ -1,5 +1,4 @@
 import express from 'express';
-import { createConnection } from './connection.js';
 import { randomUUID } from 'node:crypto';
 import { AUDIT_ACTIONS, createAudit } from './audit.js';
 import { AppError, badRequest } from './errors.js';
@@ -66,7 +65,7 @@ function sendFile(res, { name, bytes }, type) {
 }
 
 /** auth = ผลจาก createAuth ถ้าไม่ส่งมา เข้าใช้ได้เลยโดยไม่ต้องเข้าสู่ระบบ */
-export function createApp({ store, forms, auth, connection = createConnection(), middleware = [] }) {
+export function createApp({ store, forms, auth, middleware = [] }) {
   const exporter = createExporter({ store, forms });
   const { recordEvent, signatureEvent, cellChanges, changes: fieldChanges } = createAudit({ store, forms });
   const audit = (req, action, work, describe) => store.withAudit(req.user, action, work, (result) => {
@@ -76,7 +75,7 @@ export function createApp({ store, forms, auth, connection = createConnection(),
   const app = express();
   app.disable('x-powered-by');
 
-  // โปรแกรมนี้ใช้เฉพาะเครื่องตัวเอง: กันเว็บภายนอกแอบเรียก API ผ่านเบราว์เซอร์
+  // Express ฟังเฉพาะ localhost ภายใน instance และรับคำขอจาก app/api/[...path]/route.ts เท่านั้น (route.ts แปลง host/origin ของเว็บให้เป็น localhost)
   app.use((req, res, next) => {
     const origin = req.get('origin');
     if (!LOCAL_HOST.test(req.get('host') ?? '') || (origin && !LOCAL_ORIGIN.test(origin))) {
@@ -162,16 +161,6 @@ export function createApp({ store, forms, auth, connection = createConnection(),
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
   app.get('/api/health', (req, res) => res.json({ app: APP_ID, ok: true }));
-  app.get('/api/connection', (req,res) => { res.set('Cache-Control','no-store');res.json(connection.status()); });
-  app.get('/api/connection/qr.svg', async (req,res) => {
-    const svg = await connection.qr('svg'); if (!svg) throw new AppError(409,'QR ยังไม่พร้อม รอให้ Cloudflare เชื่อมต่อสำเร็จ');
-    res.set({'Content-Type':'image/svg+xml','Cache-Control':'no-store'});res.send(svg);
-  });
-  app.get('/api/connection/qr.png', async (req,res) => {
-    const png = await connection.qr('png'); if (!png) throw new AppError(409,'QR ยังไม่พร้อม รอให้ Cloudflare เชื่อมต่อสำเร็จ');
-    res.set({'Content-Type':'image/png','Cache-Control':'no-store','Content-Disposition':'attachment; filename="medical-equipment-qr.png"'});res.send(png);
-  });
-
 
   app.get('/api/audit', (req, res) => {
     const date = (value, end = false) => {

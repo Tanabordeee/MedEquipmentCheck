@@ -2,7 +2,6 @@ import type {
   Account,
   AuditPage,
   Cells,
-  ConnectionStatus,
   Form,
   FormDefault,
   RecordDetail,
@@ -86,7 +85,6 @@ export const api = {
 
   audit: (query: Query = {}) => request<AuditPage>('GET', `/api/audit?${queryString(query)}`),
   users: () => request<Account[]>('GET', '/api/users'),
-  connection: () => request<ConnectionStatus>('GET', '/api/connection'),
   deleteForm: (id: string) => request<void>('DELETE', `/api/forms/${id}`),
   destroyForm: (id: string) => request<void>('DELETE', `/api/forms/${id}/permanent`),
   restoreForm: (id: string) => request<void>('POST', `/api/forms/${id}/restore`, {}),

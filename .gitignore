@@ -1,11 +1,8 @@
 node_modules/
 .next/
+.next-*/
 .runtime/
-data/
-data-dev/
-data-share/
-.next-share/
+.env*.local
 *.tsbuildinfo
 .DS_Store
-web/api-core/
-.next-vercel-test/
+.vercel/

@@ -1,5 +1,4 @@
-// บน Vercel: ส่งทุกคำขอ /api/* ต่อให้ Express (api-core) ที่รันอยู่ใน instance เดียวกัน ข้อมูลเก็บใน Google Sheet
-// ตอนใช้ในเครื่อง (start.bat) ไม่ผ่านไฟล์นี้ เพราะ next.config.mjs ส่งต่อ /api ไปที่ API ภายนอกแทน
+// ส่งทุกคำขอ /api/* ต่อให้ Express (api-core) ที่รันอยู่ใน instance เดียวกัน ข้อมูลเก็บใน Google Sheet
 import http from 'node:http';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -8,7 +7,6 @@ import { pathToFileURL } from 'node:url';
 // ไม่ได้ใช้ในไฟล์นี้ แต่ทำให้ตัวติดตามไฟล์ของ Vercel เอา dependency ของ api-core ไปด้วย
 import 'express';
 import 'fflate';
-import 'qrcode';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +20,7 @@ function loadEntry(): Promise<Entry> {
     const found = [process.cwd(), path.join(process.cwd(), 'web')]
       .map((base) => path.join(base, 'api-core', 'src', 'vercel-entry.js'))
       .find((file) => existsSync(file));
-    if (!found) throw new Error('ไม่พบ api-core (ต้องรัน npm run build ที่โฟลเดอร์ web เพื่อคัดลอก API)');
+    if (!found) throw new Error('ไม่พบโฟลเดอร์ api-core');
     return (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ pathToFileURL(found).href)) as Entry;
   })().catch((error) => { entry = null; throw error; });
   return entry;
