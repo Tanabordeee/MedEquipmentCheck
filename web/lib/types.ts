@@ -81,14 +81,14 @@ export type SignatureUse = {
 };
 
 export type AuditChange = {
-  key?: string; label: string; before: unknown; after: unknown; beforeText: string; afterText: string;
+  key?: string; label: string; before?: unknown; after?: unknown; beforeText: string; afterText: string;
 };
 export type AuditRecord = Pick<RecordSummary, 'id' | 'formId' | 'month' | 'year' | 'label' | 'note' | 'version' | 'deletedAt'>;
 export type AuditEntry = {
   id: number; actorId: number | null; actorName: string; action: string;
   entityType: string; entityId: number | null; entityName: string; createdAt: string; available: boolean;
   details: {
-    record?: AuditRecord; changes?: AuditChange[];
+    record?: AuditRecord; changes?: AuditChange[]; omittedChanges?: number;
     affectedVersions?: { version: number; changes: AuditChange[] }[];
     previousVersion?: number; restoredFromVersion?: number; exportedVersion?: number;
     signatureId?: number; signatureName?: string; signatureMode?: SignatureMode;

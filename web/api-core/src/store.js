@@ -9,6 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { fitDetails } from './audit.js';
 import { conflict, notFound } from './errors.js';
 
 const SCHEMA = `
@@ -257,7 +258,7 @@ export function openStore(dbPath, { now = () => new Date().toISOString() } = {})
       const actorName = event.actorName ?? actor?.name ?? 'ระบบ';
       db.prepare(`INSERT INTO audit_logs (actor_id, actor_name, action, entity_type, entity_id, entity_name, details, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(actorId, actorName, action, event.entityType, event.entityId ?? null, event.entityName, JSON.stringify(event.details ?? {}), now());
+        .run(actorId, actorName, action, event.entityType, event.entityId ?? null, event.entityName, fitDetails(event.details), now());
     },
 
     withAudit(actor, action, work, describe) {

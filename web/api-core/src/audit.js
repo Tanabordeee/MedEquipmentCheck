@@ -29,6 +29,37 @@ export const AUDIT_ACTIONS = {
   'export.batch': 'ส่งออกหลายใบตรวจ',
 };
 
+// คอลัมน์ audit_logs.details ใน Google Sheet เก็บได้ WIDE.audit_logs.details × CHUNK = 90,000 ตัวอักษร เผื่อไว้ให้เหลือที่ว่าง
+export const AUDIT_DETAILS_MAX = 80000;
+const TEXT_CLIP = 300;
+
+/**
+ * แปลง details เป็น JSON ที่ยาวไม่เกิน max ตัวอักษร (บันทึกหลายช่องพร้อมกันได้ เช่น บันทึกทั้งเดือนครั้งแรก)
+ * ลำดับการลด: ตัดค่าดิบ before/after ที่ซ้ำกับข้อความ → ย่อข้อความยาว → ตัดรายการเปลี่ยนแปลงท้ายสุด (เก็บจำนวนที่ตัดไว้ใน omittedChanges)
+ */
+export function fitDetails(details, max = AUDIT_DETAILS_MAX) {
+  let json = JSON.stringify(details ?? {});
+  if (json.length <= max) return json;
+  const copy = JSON.parse(json);
+  const lists = [copy.changes, ...(copy.affectedVersions ?? []).map((version) => version.changes)].filter(Array.isArray);
+  const each = (fn) => lists.forEach((list) => list.forEach(fn));
+  each((change) => { delete change.before; delete change.after; });
+  json = JSON.stringify(copy);
+  if (json.length <= max) return json;
+  const clip = (text) => (typeof text === 'string' && text.length > TEXT_CLIP ? `${text.slice(0, TEXT_CLIP)}… (ตัดข้อความที่ยาวเกิน)` : text);
+  each((change) => { change.beforeText = clip(change.beforeText); change.afterText = clip(change.afterText); });
+  json = JSON.stringify(copy);
+  let omitted = 0;
+  while (json.length > max && lists.some((list) => list.length)) {
+    const longest = lists.reduce((a, b) => (b.length > a.length ? b : a));
+    const drop = Math.max(1, Math.ceil(longest.length * 0.1));
+    longest.splice(longest.length - drop, drop); omitted += drop;
+    copy.omittedChanges = omitted;
+    json = JSON.stringify(copy);
+  }
+  return json;
+}
+
 export function createAudit({ store, forms }) {
   const recordSnapshot = (record) => Object.fromEntries(
     ['id', 'formId', 'month', 'year', 'label', 'note', 'version', 'deletedAt'].map((key) => [key, record[key]]),

@@ -35,7 +35,7 @@ function Changes({ changes }: { changes: AuditChange[] }) {
 function Entry({ entry, label }: { entry: AuditEntry; label: string }) {
   const details = entry.details;
   const record = details.record;
-  const changed = details.changes?.length ?? details.affectedVersions?.reduce((total, version) => total + version.changes.length, 0) ?? 0;
+  const changed = (details.changes?.length ?? details.affectedVersions?.reduce((total, version) => total + version.changes.length, 0) ?? 0) + (details.omittedChanges ?? 0);
   const targetKey = details.changes?.find((change) => change.key && /^\d+!(?:[A-Z]+\d+|x\d+\.\d+\.\d+)$/.test(change.key))?.key;
   const url = record && entry.available ? `/forms/${record.formId}?${new URLSearchParams({
     m: String(record.month), y: String(record.year), r: String(record.id),
@@ -68,6 +68,7 @@ function Entry({ entry, label }: { entry: AuditEntry; label: string }) {
             </summary>
             <div className="space-y-3 border-t border-line p-4">
               {details.changes && details.changes.length > 0 && <Changes changes={details.changes} />}
+              {!!details.omittedChanges && <p className="text-sm text-muted">แสดง {details.changes?.length ?? 0} จาก {(details.changes?.length ?? 0) + details.omittedChanges} รายการ ที่เหลือไม่ถูกเก็บเพราะข้อมูลใหญ่เกินที่ Google Sheet เก็บได้</p>}
               {details.affectedVersions?.map((version) => <div key={version.version} className="space-y-2"><p className="text-sm font-semibold">เอาลายเซ็นออกจากเวอร์ชัน {version.version}</p><Changes changes={version.changes} /></div>)}
               {details.signature && <p className="text-sm">ลายเซ็น #{details.signature.id} · {details.signature.name} · {details.signature.width} × {details.signature.height} พิกเซล · {details.signature.archived ? 'ลบแล้ว' : 'ใช้งานอยู่'}</p>}
               {details.signatureMode && <p className="text-sm">รูปแบบส่งออก: {({none: 'ไม่มีลายเซ็น', fit: 'ลายเซ็นพอดีช่อง', tall: 'ลายเซ็นแนวตั้ง'})[details.signatureMode]}</p>}
